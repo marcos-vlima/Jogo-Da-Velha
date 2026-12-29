@@ -9,13 +9,19 @@ for /l %%i in (0,1,8) do (
 
 set /a linha=1
 set /a coluna=1
+set /a jogadas=0
 
 set "jogador=X"
+set "vencedor="
 
 :: ===========================================
 :: Iniciar o jogo
 :InicioJogo
 call :DesenharTabuleiro
+
+if defined vencedor (
+    goto FimDeJogo
+)
 
 echo   Jogador atual: %jogador%
 echo   W A S D movem, 1 marca, Q sai
@@ -68,6 +74,18 @@ if not "!casa%posicao%!"==" " (
 )
 
 set "casa%posicao%=%jogador%"
+set /a jogadas+=1
+
+call :VerificarVencedor
+
+if defined vencedor (
+    goto InicioJogo
+)
+
+if %jogadas% equ 9 (
+    set "vencedor=Empate"
+    goto InicioJogo
+)
 
 if "%jogador%"=="X" (
     set "jogador=O"
@@ -77,6 +95,43 @@ if "%jogador%"=="X" (
 
 goto InicioJogo
 
+:: ===========================================
+:: Verificar vencedor
+
+:VerificarVencedor
+call :ValidarSequencia 0 1 2
+call :ValidarSequencia 3 4 5
+call :ValidarSequencia 6 7 8
+call :ValidarSequencia 0 3 6
+call :ValidarSequencia 1 4 7
+call :ValidarSequencia 2 5 8
+call :ValidarSequencia 0 4 8
+call :ValidarSequencia 2 4 6
+exit /b
+
+
+:ValidarSequencia
+if "!casa%1!!casa%2!!casa%3!"=="%jogador%%jogador%%jogador%" (
+    set "vencedor=%jogador%"
+)
+exit /b
+
+:: ===========================================
+:: Fim de jogo
+:: utilizado o ANSI escape '' pra colorir o terminal
+:: [31m = vermelho
+:: [32m = verde
+
+:FimDeJogo
+echo   Fim de jogo!
+if "%vencedor%"=="Empate" (
+    echo   [31mDeu velha![0m
+) else (
+    echo   Jogador [32m%vencedor%[0m venceu!
+)
+echo.
+pause 
+exit /b
 
 
 :: ===========================================
